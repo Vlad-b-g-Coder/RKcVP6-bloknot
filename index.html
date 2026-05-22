@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заметки лимбусят</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont/tabler-icons.min.css">
+</head>
+<body>
+
+<div id="app">
+    <div class="page-wrapper">
+
+        <div class="masthead">
+            <div class="masthead-top">
+                <div class="masthead-brand">
+                    <div class="brand-sigil">
+                        <i class="ti ti-notebook"></i>
+                    </div>
+                    <div class="brand-text">
+                        <div class="brand-title">Блокнот</div>
+                    </div>
+                </div>
+                <div class="masthead-stats">
+                    <div class="stat-cell">
+                        <span class="stat-n">{{ tasks.length }}</span>
+                        <span class="stat-l">Всего</span>
+                    </div>
+                    <div class="stat-cell">
+                        <span class="stat-n">{{ doneCount }}</span>
+                        <span class="stat-l">Готово</span>
+                    </div>
+                    <div class="stat-cell">
+                        <span class="stat-n">{{ tasks.length - doneCount }}</span>
+                        <span class="stat-l">Осталось</span>
+                    </div>
+                </div>
+            </div>
+            <div class="masthead-rule">
+                <div class="rule-line"></div>
+                <span class="rule-ornament"> &nbsp; github.com/Vlad-b-g-Coder &nbsp; </span>
+                <div class="rule-line"></div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <span class="input-label">Новая заметка</span>
+            <div class="input-row">
+                <div class="input-col">
+          <textarea
+                  class="task-input"
+                  v-model="newText"
+                  rows="2"
+                  placeholder="Введите текст заметки..."
+                  @keydown.enter.prevent="addTask"
+          ></textarea>
+                    <div class="prio-row">
+                        <span class="prio-lbl">Метка:</span>
+                        <template v-for="chip in prioChips" :key="chip.value">
+                            <button
+                                    class="prio-chip"
+                                    :class="[chip.cls, { sel: curPrio === chip.value }]"
+                                    @click="curPrio = chip.value"
+                            >
+                                <div class="prio-dot" :style="{ background: chip.dotColor }"></div>
+                                {{ chip.label }}
+                            </button>
+                        </template>
+                    </div>
+                </div>
+                <button class="add-btn" @click="addTask">
+                    <i class="ti ti-plus"></i> Добавить
+                </button>
+            </div>
+        </div>
+
+        <div class="search-wrap">
+            <input
+                    class="search-input"
+                    v-model="searchQ"
+                    type="text"
+                    placeholder="Поиск по заметкам..."
+            >
+            <i class="ti ti-search search-icon"></i>
+        </div>
+
+        <div class="filter-bar">
+            <template v-for="f in filters" :key="f.value">
+                <button
+                        class="fil-btn"
+                        :class="{ active: curFilter === f.value }"
+                        @click="curFilter = f.value"
+                >{{ f.label }}</button>
+            </template>
+            <div class="fil-sep"></div>
+            <button class="clear-btn" @click="clearDone">Удалить выполненные</button>
+        </div>
+
+        <div class="task-list">
+            <div v-if="filteredTasks.length === 0" class="empty-state">
+                <i class="ti ti-clipboard-list"></i>
+                <p>Заметок нет. Добавьте первую запись.</p>
+            </div>
+
+            <template v-for="task in filteredTasks" :key="task.id">
+                <div
+                        class="task-card"
+                        :class="[task.done ? 'done-card' : borderCls[task.priority]]"
+                        :style="task.done ? { borderLeftColor: 'var(--done-border)' } : {}"
+                >
+                    <button
+                            class="check-box"
+                            :class="{ checked: task.done }"
+                            @click="toggle(task.id)"
+                    >
+                        <i class="ti ti-check" :style="task.done ? { color: 'var(--paper)' } : {}"></i>
+                    </button>
+
+                    <div class="task-body">
+                        <div class="case-num">{{ task.num }}</div>
+                        <div
+                                class="task-text"
+                                :class="{ 'done-text': task.done }"
+                                :contenteditable="task.editing"
+                                @blur="saveEdit(task, $event)"
+                                @keydown.enter.prevent="$event.target.blur()"
+                        >{{ task.text }}</div>
+                        <div class="task-meta">
+              <span
+                      class="sin-badge"
+                      :class="task.done ? 'sb-done' : tagCls[task.priority]"
+              >{{ tagName[task.priority] }}</span>
+                            <span class="task-time">{{ task.time }}</span>
+                        </div>
+                    </div>
+
+                    <div class="task-actions">
+                        <button class="act-btn" @click="startEdit(task)">
+                            <i class="ti ti-pencil"></i> Редактировать
+                        </button>
+                        <button class="act-btn del" @click="delTask(task.id)">
+                            <i class="ti ti-trash"></i> Удалить
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
